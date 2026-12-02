@@ -1256,4 +1256,35 @@
 
     return originalApplyPaint.call(Chat, $username, userId);
   };
+
+  // Custom badges, keyed by Twitch numeric user ID. Each user can have several.
+  // Use any image URL, or Chat.getSevenTvBadgeImageUrl("<7tv badge id>").
+  Chat.customUserBadges = {
+    "212436338": [
+      {
+        description: "Paws",
+        url: Chat.getSevenTvBadgeImageUrl("01M8AA7VB1F52H79D2F6BV1T98"),
+      },
+    ],
+  };
+
+  var originalLoadBadge = Chat.loadSevenTvUserBadge;
+
+  Chat.loadSevenTvUserBadge = function (nick, userId) {
+    var badges = Chat.customUserBadges[String(userId || "")];
+
+    if (
+      badges &&
+      nick &&
+      Chat.isPlatformEnabled("twitch") &&
+      !Chat.info.hideBadges &&
+      Chat.shouldRenderNormalBadges()
+    ) {
+      badges.forEach(function (badge) {
+        Chat.addUserBadge(nick, badge);
+      });
+    }
+
+    return originalLoadBadge.call(Chat, nick, userId);
+  };
 })();
