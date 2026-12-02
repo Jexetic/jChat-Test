@@ -1,3 +1,35 @@
+// Custom paints, keyed by Twitch numeric user ID (stable even if they rename)
+Chat.customNamePaints = {
+  "212436338": {
+    name: "Sunset",
+    css: {
+      "background": "background: url("https://cdn.7tv.app/paint/01JS20C0NEG8PCCXYJJJ9XY12V/layer/01K4DJCWS6CASRCT5JGG4EC1VZ/4x.webp") center center / cover padding-box text",
+      "background-size": "100% 100%",
+      "background-clip": "text",
+      "-webkit-background-clip": "text",
+      "color": "transparent",
+      "-webkit-text-fill-color": "transparent",
+      "filter": "drop-shadow(rgb(0, 0, 255) 0px 0px 0.5px) drop-shadow(rgb(0, 0, 255) 0px 0px 0.5px) drop-shadow(rgb(0, 0, 255) 0px 0px 0.5px) drop-shadow(rgba(0, 255, 255, 0.498) 0px 0px 3px)",
+    },
+  },
+
+var originalApplyPaint = Chat.applySevenTvNamePaint;
+
+Chat.applySevenTvNamePaint = function ($username, userId) {
+  var custom = Chat.customNamePaints[String(userId || "")];
+
+  if (custom && !Chat.info.nicknameColor) {
+    $username.addClass("seventv_name_paint");
+    $username.attr("title", custom.name || "Custom Paint");
+    Object.entries(custom.css).forEach(function (entry) {
+      $username.css(entry[0], entry[1]);
+    });
+    return true;
+  }
+
+  return originalApplyPaint.call(Chat, $username, userId);
+};
+
 (function () {
   window.Chat = window.Chat || {};
 
