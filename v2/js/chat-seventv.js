@@ -1272,6 +1272,18 @@
         url: Chat.getSevenTvBadgeImageUrl("01KTVDQ1939VN1GVN0ZE7XAV0H"),
       },
     ],
+	"902786536": [
+      {
+        description: "Cane Canada",
+        url: Chat.getSevenTvBadgeImageUrl("01KTVDQ1939VN1GVN0ZE7XAV0H"),
+      },
+    ],
+	"711055841": [
+      {
+        description: "Lola Albania",
+        url: Chat.getSevenTvBadgeImageUrl("01M4ZJV31Z665RHG50B9V7C1Q0"),
+      },
+    ],
   };
 
   var originalLoadBadge = Chat.loadSevenTvUserBadge;
