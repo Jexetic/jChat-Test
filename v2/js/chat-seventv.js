@@ -1223,7 +1223,7 @@
   // Custom paints, keyed by Twitch numeric user ID (stable even if they rename)
   Chat.customNamePaints = {
     "212436338": {
-      name: "Custom Paint",
+      name: "Jexetic",
       css: {
         "background-image":
           'url("https://cdn.7tv.app/paint/01JS20C0NEG8PCCXYJJJ9XY12V/layer/01K4DJCWS6CASRCT5JGG4EC1VZ/4x.webp")',
@@ -1260,10 +1260,16 @@
   // Custom badges, keyed by Twitch numeric user ID. Each user can have several.
   // Use any image URL, or Chat.getSevenTvBadgeImageUrl("<7tv badge id>").
   Chat.customUserBadges = {
-    "212436338": [
+    "60343886": [
       {
-        description: "Paws",
-        url: Chat.getSevenTvBadgeImageUrl("01M8AA7VB1F52H79D2F6BV1T98"),
+        description: "Zenn Canada",
+        url: Chat.getSevenTvBadgeImageUrl("01KTVDQ1939VN1GVN0ZE7XAV0H"),
+      },
+    ],
+	"225680200": [
+      {
+        description: "Hax Canada",
+        url: Chat.getSevenTvBadgeImageUrl("01KTVDQ1939VN1GVN0ZE7XAV0H"),
       },
     ],
   };
