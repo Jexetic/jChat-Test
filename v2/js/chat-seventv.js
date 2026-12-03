@@ -1222,22 +1222,102 @@
 
   // Custom paints, keyed by Twitch numeric user ID (stable even if they rename)
   Chat.customNamePaints = {
-    "212436338": {
-      name: "Jexetic",
-      css: {
-        "background-image":
-          'url("https://cdn.7tv.app/paint/01JS20C0NEG8PCCXYJJJ9XY12V/layer/01K4DJCWS6CASRCT5JGG4EC1VZ/4x.webp")',
-        "background-position": "center center",
-        "background-size": "cover",
-        "background-repeat": "no-repeat",
-        "background-clip": "text",
-        "-webkit-background-clip": "text",
-        "color": "transparent",
-        "-webkit-text-fill-color": "transparent",
-        "filter":
-          "drop-shadow(rgb(0, 0, 255) 0px 0px 0.5px) drop-shadow(rgb(0, 0, 255) 0px 0px 0.5px) drop-shadow(rgb(0, 0, 255) 0px 0px 0.5px) drop-shadow(rgba(0, 255, 255, 0.498) 0px 0px 3px)",
-      },
-    },
+    // By 7TV paint ID (no css needed):
+    "212436338": { paintId: "01KTEWFJV3XJT2G96H8N3Y3SRQ" }, //Jex
+  };
+
+  // --- Paints by 7TV paint ID -------------------------------------------
+  // An entry can use { paintId: "<7tv paint id>" } instead of a css object.
+  // 7TV's v4 API has no lookup-by-ID, so the full paint list is fetched once
+  // (only if some entry uses paintId) and the matching paint is converted to CSS.
+  Chat.customPaintCss = {}; // paintId -> css object, or null if unavailable
+  Chat.customPaintNames = {};
+  Chat.customPaintListRequested = false;
+
+  Chat.loadCustomPaintsById = function () {
+    if (Chat.customPaintListRequested) return;
+    Chat.customPaintListRequested = true;
+
+    var wanted = {};
+    Object.keys(Chat.customNamePaints).forEach(function (uid) {
+      var id = Chat.customNamePaints[uid].paintId;
+      if (id) wanted[id] = true;
+    });
+
+    var query =
+      "query jChatCustomPaints { paints { paints {" +
+      " id name data { layers { id opacity ty { __typename" +
+      "  ... on PaintLayerTypeSingleColor { color { hex } }" +
+      "  ... on PaintLayerTypeLinearGradient { angle repeating stops { at color { hex } } }" +
+      "  ... on PaintLayerTypeRadialGradient { repeating stops { at color { hex } } }" +
+      "  ... on PaintLayerTypeImage { images { url mime size scale width height frameCount } }" +
+      " } } shadows { color { hex } offsetX offsetY blur } }" +
+      "} } }";
+
+    function finish() {
+      Object.keys(Chat.customNamePaints).forEach(function (uid) {
+        var id = Chat.customNamePaints[uid].paintId;
+        if (id && Chat.customPaintCss[id]) {
+          Chat.updateRenderedSevenTvCosmetics(uid, null, true);
+        }
+      });
+    }
+
+    $.ajax({
+      url: "https://api.7tv.app/v4/gql",
+      type: "POST",
+      contentType: "application/json",
+      data: JSON.stringify({ query: query }),
+    })
+      .done(function (res) {
+        var list = res && res.data && res.data.paints && res.data.paints.paints;
+
+        if (!Array.isArray(list)) {
+          console.warn("custom paints: unexpected response", res);
+          Object.keys(wanted).forEach(function (id) {
+            Chat.customPaintCss[id] = null;
+          });
+          return;
+        }
+
+        Object.keys(wanted).forEach(function (id) {
+          var paint = list.find(function (item) {
+            return item && item.id === id;
+          });
+
+          if (!paint) {
+            console.warn("custom paints: paint id not found", id);
+            Chat.customPaintCss[id] = null;
+            return;
+          }
+
+          // The converter has no single-color case, so express it as a flat gradient.
+          paint.data.layers.forEach(function (layer) {
+            if (layer.ty && layer.ty.__typename === "PaintLayerTypeSingleColor") {
+              layer.ty = {
+                __typename: "PaintLayerTypeLinearGradient",
+                angle: 90,
+                repeating: false,
+                stops: [
+                  { at: 0, color: layer.ty.color },
+                  { at: 1, color: layer.ty.color },
+                ],
+              };
+            }
+          });
+
+          Chat.customPaintNames[id] = paint.name;
+          Chat.customPaintCss[id] = Chat.sevenTvGqlPaintToCss(paint);
+        });
+
+        finish();
+      })
+      .fail(function (xhr) {
+        console.warn("custom paints: request failed", xhr && xhr.status);
+        Object.keys(wanted).forEach(function (id) {
+          Chat.customPaintCss[id] = null;
+        });
+      });
   };
 
   var originalApplyPaint = Chat.applySevenTvNamePaint;
@@ -1246,12 +1326,29 @@
     var custom = Chat.customNamePaints[String(userId || "")];
 
     if (custom && !Chat.info.nicknameColor) {
-      $username.addClass("seventv_name_paint");
-      $username.attr("title", custom.name || "Custom Paint");
-      Object.entries(custom.css).forEach(function (entry) {
-        $username.css(entry[0], entry[1]);
-      });
-      return true;
+      var css = custom.css;
+
+      if (!css && custom.paintId) {
+        css = Chat.customPaintCss[custom.paintId];
+
+        if (css === undefined) {
+          // Not loaded yet: fetch, and repaint existing lines when it arrives.
+          Chat.loadCustomPaintsById();
+          return false;
+        }
+      }
+
+      if (css) {
+        $username.addClass("seventv_name_paint");
+        $username.attr(
+          "title",
+          custom.name || Chat.customPaintNames[custom.paintId] || "Custom Paint",
+        );
+        Object.entries(css).forEach(function (entry) {
+          $username.css(entry[0], entry[1]);
+        });
+        return true;
+      }
     }
 
     return originalApplyPaint.call(Chat, $username, userId);
@@ -1260,28 +1357,10 @@
   // Custom badges, keyed by Twitch numeric user ID. Each user can have several.
   // Use any image URL, or Chat.getSevenTvBadgeImageUrl("<7tv badge id>").
   Chat.customUserBadges = {
-    "60343886": [
+    "212436338": [
       {
-        description: "Zenn Canada",
-        url: Chat.getSevenTvBadgeImageUrl("01KTVDQ1939VN1GVN0ZE7XAV0H"),
-      },
-    ],
-	"225680200": [
-      {
-        description: "Hax Canada",
-        url: Chat.getSevenTvBadgeImageUrl("01KTVDQ1939VN1GVN0ZE7XAV0H"),
-      },
-    ],
-	"902786536": [
-      {
-        description: "Cane Canada",
-        url: Chat.getSevenTvBadgeImageUrl("01KTVDQ1939VN1GVN0ZE7XAV0H"),
-      },
-    ],
-	"711055841": [
-      {
-        description: "Lola Albania",
-        url: Chat.getSevenTvBadgeImageUrl("01M4ZJV31Z665RHG50B9V7C1Q0"),
+        description: "Custom Badge",
+        url: "https://example.com/my-badge.png",
       },
     ],
   };
