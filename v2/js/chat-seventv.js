@@ -1223,7 +1223,7 @@
   // Custom paints, keyed by Twitch numeric user ID (stable even if they rename)
   Chat.customNamePaints = {
     // By 7TV paint ID (no css needed):
-    "212436338": { paintId: "01KTEWFJV3XJT2G96H8N3Y3SRQ" }, //Jex
+    "711055841": { paintId: "01JHXJH9C9MHN9FJMPNQB4YZ4N" }, // Lola
   };
 
   // --- Paints by 7TV paint ID -------------------------------------------
@@ -1357,7 +1357,7 @@
   // Custom badges, keyed by Twitch numeric user ID. Each user can have several.
   // Use any image URL, or Chat.getSevenTvBadgeImageUrl("<7tv badge id>").
   Chat.customUserBadges = {
-    "212436338": [
+    "711055841": [
       {
         description: "Lola Cat",
         url:Chat.getSevenTvBadgeImageUrl("01M5YSQB8TANE5B8VJ1FXCHSP1"),
