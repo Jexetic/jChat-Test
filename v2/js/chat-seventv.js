@@ -1360,7 +1360,7 @@
     "212436338": [
       {
         description: "Lola Cat",
-        url: "Chat.getSevenTvBadgeImageUrl('01M5YSQB8TANE5B8VJ1FXCHSP1')",
+        url:Chat.getSevenTvBadgeImageUrl("01M5YSQB8TANE5B8VJ1FXCHSP1"),
       },
     ],
   };
