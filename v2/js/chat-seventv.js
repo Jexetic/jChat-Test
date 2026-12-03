@@ -1357,12 +1357,12 @@
   // Custom badges, keyed by Twitch numeric user ID. Each user can have several.
   // Use any image URL, or Chat.getSevenTvBadgeImageUrl("<7tv badge id>").
   Chat.customUserBadges = {
-    // "212436338": [
-      // {
-        // description: "Custom Badge",
-        // url: "https://example.com/my-badge.png",
-      // },
-    // ],
+    "212436338": [
+      {
+        description: "Lola Cat",
+        url: "Chat.getSevenTvBadgeImageUrl('01M5YSQB8TANE5B8VJ1FXCHSP1'",
+      },
+    ],
   };
 
   var originalLoadBadge = Chat.loadSevenTvUserBadge;
