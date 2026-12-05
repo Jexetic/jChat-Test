@@ -1220,6 +1220,14 @@
     },
   });
 
+  // Controlled by the jexetic_cosmetics URL parameter (Chat.info.jexeticCosmetics).
+  // Defaults to on when the parameter was never parsed or is missing.
+  Chat.jexeticCosmeticsEnabled = function () {
+    var value = Chat.info && Chat.info.jexeticCosmetics;
+
+    return value === undefined || value === null ? true : !!value;
+  };
+
   // Custom paints, keyed by Twitch numeric user ID (stable even if they rename)
   Chat.customNamePaints = {
     // By 7TV paint ID (no css needed):
@@ -1325,7 +1333,7 @@
   Chat.applySevenTvNamePaint = function ($username, userId) {
     var custom = Chat.customNamePaints[String(userId || "")];
 
-    if (custom && !Chat.info.nicknameColor) {
+    if (custom && Chat.jexeticCosmeticsEnabled() && !Chat.info.nicknameColor) {
       var css = custom.css;
 
       if (!css && custom.paintId) {
@@ -1373,6 +1381,7 @@
     if (
       badges &&
       nick &&
+      Chat.jexeticCosmeticsEnabled() &&
       Chat.isPlatformEnabled("twitch") &&
       !Chat.info.hideBadges &&
       Chat.shouldRenderNormalBadges()

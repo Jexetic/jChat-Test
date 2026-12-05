@@ -143,6 +143,12 @@ $.extend(true, Chat, {
     seventvBadgeRequestLimit: 3,
     seventvBadgeQueueLimit: 100,
     seventvBadgeWarnings: {},
+    // Jexetic custom paints/badges. On by default; only an explicit
+    // jexetic_cosmetics=false (or 0/no/off) turns them off.
+    jexeticCosmetics:
+      "jexetic_cosmetics" in $.QueryString
+        ? !/^(false|0|no|off)$/i.test($.QueryString.jexetic_cosmetics.trim())
+        : true,
     seventvNamePaints:
       "seventv_paints" in $.QueryString
         ? /^(1|true|yes)$/i.test($.QueryString.seventv_paints)
