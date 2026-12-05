@@ -47,6 +47,7 @@ function youtubeOption() {
 
 function advancedOption() {
   const rows = $advanced_block_row
+    .add($advanced_cosmetics_row)
     .add($advanced_ffz_room_row)
     .add($advanced_ffz_user_row);
 
@@ -205,6 +206,8 @@ function getOverlayData(options) {
     seventv_paints: fields.twitchEnabled && $seventv_paints.is(":checked"),
     cN: $force_color_bool.is(":checked") ? $force_color.val() : false,
     block: $block.val().trim() || false,
+    // Default is on, so omit the parameter when checked and send "false" when not.
+    jexetic_cosmetics: $jexetic_cosmetics.is(":checked") ? false : "false",
     ffz_room_badges: fields.twitchEnabled && $ffz_room_badges.is(":checked"),
     ffz_user_badges: fields.twitchEnabled && $ffz_user_badges.is(":checked"),
     preview: isPreview ? "true" : false,
@@ -364,6 +367,7 @@ function resetForm() {
 
   $advanced_enabled.prop("checked", false);
   $block.val("");
+  $jexetic_cosmetics.prop("checked", true);
   $ffz_room_badges.prop("checked", false);
   $ffz_user_badges.prop("checked", false);
 
@@ -449,9 +453,11 @@ const $force_color_row = $("#force_color_row");
 
 const $advanced_enabled = $('input[name="advanced_enabled"]');
 const $block = $('input[name="block"]');
+const $jexetic_cosmetics = $('input[name="jexetic_cosmetics"]');
 const $ffz_room_badges = $('input[name="ffz_room_badges"]');
 const $ffz_user_badges = $('input[name="ffz_user_badges"]');
 const $advanced_block_row = $("#advanced_block_row");
+const $advanced_cosmetics_row = $("#advanced_cosmetics_row");
 const $advanced_ffz_room_row = $("#advanced_ffz_room_row");
 const $advanced_ffz_user_row = $("#advanced_ffz_user_row");
 
