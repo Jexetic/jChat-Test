@@ -47,7 +47,6 @@ function youtubeOption() {
 
 function advancedOption() {
   const rows = $advanced_block_row
-    .add($advanced_cosmetics_row)
     .add($advanced_ffz_room_row)
     .add($advanced_ffz_user_row);
 
@@ -457,7 +456,6 @@ const $jexetic_cosmetics = $('input[name="jexetic_cosmetics"]');
 const $ffz_room_badges = $('input[name="ffz_room_badges"]');
 const $ffz_user_badges = $('input[name="ffz_user_badges"]');
 const $advanced_block_row = $("#advanced_block_row");
-const $advanced_cosmetics_row = $("#advanced_cosmetics_row");
 const $advanced_ffz_room_row = $("#advanced_ffz_room_row");
 const $advanced_ffz_user_row = $("#advanced_ffz_user_row");
 
