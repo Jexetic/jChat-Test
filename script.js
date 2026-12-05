@@ -1,4 +1,4 @@
-const HOSTED_OVERLAY_BASE_URL = "https://chat.melkepakken.tv/v2/";
+const HOSTED_OVERLAY_BASE_URL = "https://chat.jexetic.com/v2/";
 
 let previewFrameLoaded = false;
 let previewUpdateTimer = null;
